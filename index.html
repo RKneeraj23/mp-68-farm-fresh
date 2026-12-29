@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Farm Fresh</title>
+  <meta name="description" content="FarmFresh: pre-order fresh produce from local farms for Saturday pickup.">
+  <title>FarmFresh - Farm Produce Pre-Order Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&amp;family=Source+Sans+3:wght@400;600&amp;display=swap">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -17,27 +21,211 @@
   <script src="js/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Farm Fresh</h1>
-    <button type="button" id="theme-toggle">Change theme</button>
+  <header class="site-header" id="top">
+    <h1 class="logo">FarmFresh</h1>
+    <nav aria-label="Main">
+      <ul class="nav-list">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#market">Market</a></li>
+        <li><a href="#basket">Basket</a></li>
+        <li><a href="#farmers">Farmers</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
+    <button type="button" id="theme-toggle">Dark mode</button>
   </header>
 
   <main>
-    <section id="listings" aria-labelledby="listings-title">
-      <h2 id="listings-title">Fresh Produce</h2>
+    <section id="home" aria-labelledby="home-title">
+      <h2 id="home-title">Fresh from local farms, picked up on Saturday</h2>
+      <p>Order before: <strong id="cutoff-date">Thursday, 8:00 PM</strong></p>
+      <p>Pickup on: <strong id="pickup-date">Saturday</strong></p>
+      <h3>How it works</h3>
+      <ol>
+        <li>Choose produce and add it to your basket.</li>
+        <li>Pick a pickup point and place your pre-order.</li>
+        <li>Collect your order on Saturday.</li>
+      </ol>
+    </section>
+
+    <section id="market" aria-labelledby="market-title">
+      <h2 id="market-title">Market</h2>
+
+      <form id="filter-form">
+        <label for="search">Search produce</label>
+        <input type="search" id="search" name="search">
+
+        <fieldset class="type-chips">
+          <legend>Produce type</legend>
+          <label><input type="radio" name="type" value="all" checked> All</label>
+          <label><input type="radio" name="type" value="Vegetables"> Vegetables</label>
+          <label><input type="radio" name="type" value="Fruits"> Fruits</label>
+          <label><input type="radio" name="type" value="Greens"> Greens</label>
+          <label><input type="radio" name="type" value="Grains"> Grains</label>
+          <label><input type="radio" name="type" value="Dairy"> Dairy</label>
+        </fieldset>
+
+        <label for="farm-filter">Farm</label>
+        <select id="farm-filter" name="farm">
+          <option value="all">All farms</option>
+        </select>
+
+        <label for="week-filter">Harvest week</label>
+        <select id="week-filter" name="week">
+          <option value="all">All weeks</option>
+        </select>
+
+        <label><input type="checkbox" id="organic-filter" name="organic"> Organic only</label>
+      </form>
+
+      <p id="listing-status" role="status">Loading produce...</p>
+      <button type="button" id="retry-button" hidden>Retry</button>
+      <div id="empty-state" hidden>
+        <p>No produce matches these filters.</p>
+        <button type="reset" form="filter-form">Clear filters</button>
+      </div>
+
+      <div id="listing-grid" class="listing-grid"></div>
+
+      <aside id="farm-profile" aria-labelledby="farm-name" hidden>
+        <h3 id="farm-name">Farm profile</h3>
+        <button type="button" id="close-profile">Close profile</button>
+        <figure id="farm-image"></figure>
+        <p id="farm-location"></p>
+        <p id="farm-story"></p>
+        <h4>Farming practices</h4>
+        <ul id="farm-practices"></ul>
+        <iframe id="farm-map" title="Map of the farm location" loading="lazy"></iframe>
+        <h4>Listings from this farm</h4>
+        <div id="farm-listings"></div>
+      </aside>
     </section>
 
     <section id="basket" aria-labelledby="basket-title">
-      <h2 id="basket-title">Your Basket</h2>
+      <h2 id="basket-title">Your basket</h2>
+      <table>
+        <caption>Items in your basket</caption>
+        <thead>
+          <tr>
+            <th scope="col">Produce</th>
+            <th scope="col">Farm</th>
+            <th scope="col">Qty (kg)</th>
+            <th scope="col">Rate</th>
+            <th scope="col">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="basket-body">
+          <tr><td colspan="5">Your basket is empty.</td></tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="4">Total</th>
+            <td id="basket-total">Rs. 0.00</td>
+          </tr>
+        </tfoot>
+      </table>
+      <p id="minimum-message">Minimum pre-order value is Rs. 200.</p>
+
+      <form id="checkout-form">
+        <h3>Checkout</h3>
+        <p>Pickup date: <strong id="checkout-date">Saturday</strong></p>
+        <fieldset>
+          <legend>Pickup point</legend>
+          <div id="pickup-options"></div>
+        </fieldset>
+        <label for="buyer-name">Name</label>
+        <input type="text" id="buyer-name" name="name" autocomplete="name" required>
+        <label for="buyer-mobile">Mobile (10 digits)</label>
+        <input type="tel" id="buyer-mobile" name="mobile" autocomplete="tel" inputmode="numeric" pattern="[0-9]{10}" required>
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="3"></textarea>
+        <p id="checkout-error" role="alert"></p>
+        <button type="submit" id="order-button">Place pre-order</button>
+      </form>
+      <p id="order-confirmation" role="status"></p>
     </section>
 
-    <section id="farmer" aria-labelledby="farmer-title">
-      <h2 id="farmer-title">Farmer View</h2>
+    <section id="farmers" aria-labelledby="farmers-title">
+      <h2 id="farmers-title">Farmers</h2>
+      <label for="farmer-select">Farmer</label>
+      <select id="farmer-select">
+        <option value="">Select your farm</option>
+      </select>
+
+      <form id="listing-form">
+        <h3>Add or edit a listing</h3>
+        <input type="hidden" id="listing-id" name="id">
+        <label for="produce">Produce</label>
+        <input type="text" id="produce" name="produce" required>
+        <label for="listing-type">Type</label>
+        <select id="listing-type" name="type" required>
+          <option value="">Select a type</option>
+          <option>Vegetables</option>
+          <option>Fruits</option>
+          <option>Greens</option>
+          <option>Grains</option>
+          <option>Dairy</option>
+        </select>
+        <label for="harvest-date">Harvest date</label>
+        <input type="date" id="harvest-date" name="harvestDate" required>
+        <label for="price">Price per kg (Rs.)</label>
+        <input type="number" id="price" name="pricePerKg" min="1" max="2000" step="any" required>
+        <label for="available">Available kg</label>
+        <input type="number" id="available" name="availableKg" min="1" max="1000" step="0.5" required>
+        <label for="minimum">Minimum kg</label>
+        <input type="number" id="minimum" name="minKg" min="0.5" max="10" step="0.5" required>
+        <label><input type="checkbox" id="listing-organic" name="organic"> Organic</label>
+        <label for="image-name">Image name</label>
+        <input type="text" id="image-name" name="image">
+        <p id="listing-error" role="alert"></p>
+        <button type="submit" id="save-button">Save listing</button>
+      </form>
+
+      <h3>Your listings</h3>
+      <ul id="my-listings"></ul>
+
+      <table>
+        <caption>Orders for your listings</caption>
+        <thead>
+          <tr>
+            <th scope="col">Listing</th>
+            <th scope="col">Pickup point</th>
+            <th scope="col">Ordered kg</th>
+            <th scope="col">Buyers</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody id="orders-body">
+          <tr><td colspan="5">No orders yet.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <table>
+        <caption>Pickup points</caption>
+        <thead>
+          <tr>
+            <th scope="col">Pickup point</th>
+            <th scope="col">Time</th>
+            <th scope="col">Capacity</th>
+          </tr>
+        </thead>
+        <tbody id="pickup-body">
+          <tr><td colspan="3">Loading pickup points...</td></tr>
+        </tbody>
+      </table>
+      <h3>Visit a farm</h3>
+      <!-- Add src="..." with your video's YouTube embed link -->
+      <iframe class="farm-video" title="Farm visit video" loading="lazy" allowfullscreen></iframe>
     </section>
   </main>
 
   <footer>
-    <p>Farm Fresh mini project</p>
+    <p>&copy; 2026 FarmFresh</p>
+    <label><input type="checkbox" id="simulate-error"> Simulate server error</label>
+    <a href="#top">Back to top</a>
   </footer>
 
   <div id="toast" role="status" aria-live="polite"></div>
