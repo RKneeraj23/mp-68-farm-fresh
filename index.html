@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farm Fresh</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/market.js" defer></script>
+  <script src="js/farmer.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Farm Fresh</h1>
+    <button type="button" id="theme-toggle">Change theme</button>
+  </header>
+
+  <main>
+    <section id="listings" aria-labelledby="listings-title">
+      <h2 id="listings-title">Fresh Produce</h2>
+    </section>
+
+    <section id="basket" aria-labelledby="basket-title">
+      <h2 id="basket-title">Your Basket</h2>
+    </section>
+
+    <section id="farmer" aria-labelledby="farmer-title">
+      <h2 id="farmer-title">Farmer View</h2>
+    </section>
+  </main>
+
+  <footer>
+    <p>Farm Fresh mini project</p>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
